@@ -31,6 +31,10 @@ python3 xorcrypt.py --in FILE --out FILE --key KEY [--format {raw,python,c}]
 | `--key`    | XOR key — hex (`0x42`, `0x41 0x42`, `deadbeef`) or string (`secret`) |
 | `--format` | Output format: `raw` (default), `python` or `c`                    |
 
+Key precedence: a `0x`-prefixed key is always parsed as hex (invalid hex
+is an error); a bare token that is even-length pure hex (e.g. `deadbeef`)
+is treated as hex bytes, and anything else as a UTF-8 string.
+
 ## Examples
 
 Encrypt a raw shellcode file with the single byte `0x42` into a C array:
@@ -51,7 +55,7 @@ at runtime, and execute.
 String key, Python output:
 
 ```bash
-python3 xorcrypt.py --in raw.bin --out enc.py.txt --key secret --format python
+python3 xorcrypt.py --in raw.bin --out enc_py.txt --key secret --format python
 ```
 
 ```python
@@ -69,7 +73,8 @@ python3 xorcrypt.py --in raw.bin --out encrypted.bin --key "0x41 0x42 0x43" --fo
 Escaped-text input works too — the loader-side bytes stay identical:
 
 ```bash
-printf '\x48\x31\xff\x48\x31\xc0\xb0\x3c\x0f\x05' > shellcode.txt
+# double backslashes so the file really contains literal \xNN text
+printf '\\x48\\x31\\xff\\x48\\x31\\xc0\\xb0\\x3c\\x0f\\x05' > shellcode.txt
 python3 xorcrypt.py --in shellcode.txt --out encrypted.bin --key 0x42 --format raw
 ```
 
